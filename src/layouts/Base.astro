@@ -11,9 +11,12 @@ interface Props {
   title?: string;
   description?: string;
   noindex?: boolean;
+  /** Leaves out the site header and footer. */
+  bare?: boolean;
   /** Crossposts: canonicalises to the source article. */
   externalUrl?: string;
   ogImage?: string;
+  ogTitle?: string;
   ogType?: "website" | "article";
   authorDisplay?: string | null;
   category?: string;
@@ -27,8 +30,10 @@ const {
   title,
   description,
   noindex,
+  bare,
   externalUrl,
   ogImage,
+  ogTitle,
   ogType = "website",
   authorDisplay,
   category,
@@ -37,6 +42,7 @@ const {
 } = Astro.props;
 
 const fullTitle = title ? `${title} – ${SITE_NAME}` : SITE_NAME;
+const fullOgTitle = ogTitle ? `${ogTitle} – ${SITE_NAME}` : fullTitle;
 const pageUrl = externalUrl || `${SITE_URL}${Astro.url.pathname}`;
 const fullDescription = description || DEFAULT_DESCRIPTION;
 
@@ -57,14 +63,14 @@ const ogImageUrl = og.includes("://") ? og : `${SITE_URL}${og}`;
     {/* Send the full crosspost URL (path included) as the referrer to the source, not just the origin. */}
     {externalUrl && <meta name="referrer" content="no-referrer-when-downgrade" />}
     <meta name="theme-color" content={THEME_COLOR} />
-    <meta property="og:title" content={fullTitle} />
+    <meta property="og:title" content={fullOgTitle} />
     <meta property="og:site_name" content={SITE_NAME} />
     <meta property="og:url" content={pageUrl} />
     <meta property="og:type" content={ogType} />
     <meta property="og:description" content={fullDescription} />
     <meta property="og:image" content={ogImageUrl} />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:title" content={fullOgTitle} />
     <meta name="twitter:description" content={fullDescription} />
     <meta name="twitter:image" content={ogImageUrl} />
     <link rel="me" href={MASTODON_PROFILE_URL} />
@@ -83,6 +89,7 @@ const ogImageUrl = og.includes("://") ? og : `${SITE_URL}${og}`;
       </>
     )}
     <link rel="alternate" type="application/atom+xml" title="Open Home Foundation Blog" href="/blog/feed.xml" />
+    <link rel="preload" href="/assets/fonts/biotif-biotif-variable.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 
@@ -115,7 +122,6 @@ const ogImageUrl = og.includes("://") ? og : `${SITE_URL}${og}`;
         previews, and production all exercise the script they serve. */}
     <script is:inline async src="/plausible.js?site=openhomefoundation.org"></script>
     <script>
-      import "../scripts/nav-menu.js";
       import "../scripts/copy-email.js";
       import "../scripts/code-copy.js";
       import "../scripts/animate-on-scroll.js";
@@ -124,8 +130,8 @@ const ogImageUrl = og.includes("://") ? og : `${SITE_URL}${og}`;
     <slot name="head" />
   </head>
   <body>
-    <header><Navbar /></header>
+    {!bare && <header><Navbar /></header>}
     <div class="content"><slot /></div>
-    <footer><Footer /></footer>
+    {!bare && <footer><Footer /></footer>}
   </body>
 </html>
